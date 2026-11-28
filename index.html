@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TK//FLOW · TikTok 服务下单台</title>
+<meta name="description" content="TikTok 官投涨粉与播放、满月白号、自动付款广告户 —— 在线下单、实时计价、扫码支付。">
+<style>
+:root{
+  --bg:#08090a;
+  --bg-2:#0c0d0f;
+  --panel:#101113;
+  --panel-2:#141518;
+  --line:rgba(255,255,255,.085);
+  --line-2:rgba(255,255,255,.16);
+  --text:#f1f2f4;
+  --muted:#8b9099;
+  --dim:#5b6069;
+  --accent:#ff5c38;
+  --accent-2:#ff7a4d;
+  --accent-soft:rgba(255,92,56,.1);
+  --teal:#37d8ac;
+  --indigo:#8b93ff;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --ease:cubic-bezier(.22,.72,.2,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);
+  font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.026) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.026) 1px,transparent 1px);
+  background-size:72px 72px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 60% at 50% 0,#000 10%,transparent 78%);
+          mask-image:radial-gradient(ellipse 90% 60% at 50% 0,#000 10%,transparent 78%);
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(620px 320px at 78% -6%,rgba(255,92,56,.14),transparent 70%),
+    radial-gradient(520px 300px at 6% 8%,rgba(139,147,255,.07),transparent 70%);
+}
+::selection{background:rgba(255,92,56,.32);color:#fff}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.wrap{width:min(1240px,calc(100% - 64px));margin:0 auto;position:relative;z-index:1}
+
+/* ============ NAV ============ */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:80;height:64px;
+  border-bottom:1px solid var(--line);
+  background:rgba(8,9,10,.82);backdrop-filter:blur(18px) saturate(140%);
+}
+.nav-in{width:min(1240px,calc(100% - 64px));margin:0 auto;height:100%;display:flex;align-items:center;gap:32px}
+.brand{display:flex;align-items:center;gap:10px;flex:none}
+.brand-mark{
+  width:28px;height:28px;display:grid;place-items:center;background:var(--accent);color:#0a0a0a;
+  font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:0;
+}
+.brand-txt{font-family:var(--mono);font-size:12.5px;letter-spacing:.16em;font-weight:600}
+.brand-txt .slash{color:var(--accent);margin:0 1px}
+.nav-links{display:flex;align-items:center;gap:4px;margin-left:8px}
+.nav-links a{
+  display:flex;align-items:center;gap:7px;padding:8px 12px;font-size:13px;color:var(--muted);
+  border:1px solid transparent;transition:.2s var(--ease);
+}
+.nav-links a i{font-family:var(--mono);font-style:normal;font-size:10px;color:var(--dim);letter-spacing:.06em}
+.nav-links a:hover{color:var(--text);background:rgba(255,255,255,.04);border-color:var(--line)}
+.nav-links a.active{color:var(--text);border-color:var(--line-2);background:rgba(255,255,255,.045)}
+.nav-links a.active i{color:var(--accent)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.status{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--muted)}
+.dot{width:5px;height:5px;background:var(--teal);border-radius:50%;box-shadow:0 0 0 3px rgba(55,216,172,.14);animation:pulse 2.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ============ BUTTONS ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:11px 20px;font-size:13.5px;font-weight:500;border:1px solid var(--line-2);
+  transition:.22s var(--ease);white-space:nowrap;
+}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#0a0a0a;font-weight:600}
+.btn-primary:hover{background:var(--accent-2);border-color:var(--accent-2);transform:translateY(-1px);box-shadow:0 10px 26px -12px rgba(255,92,56,.8)}
+.btn-primary:active{transform:translateY(0)}
+.btn-ghost{color:var(--text);background:rgba(255,255,255,.02)}
+.btn-ghost:hover{border-color:rgba(255,255,255,.32);background:rgba(255,255,255,.06)}
+.btn-block{width:100%}
+.btn .arr{transition:transform .22s var(--ease)}
+.btn:hover .arr{transform:translateX(3px)}
+
+/* ============ HERO ============ */
+.hero{padding:132px 0 84px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.32fr .82fr;gap:56px;align-items:start}
+.kicker{
+  display:inline-flex;align-items:center;gap:9px;padding:5px 11px 5px 9px;
+  border:1px solid var(--line-2);font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--muted);
+}
+.kicker .dot{background:var(--accent);box-shadow:0 0 0 3px rgba(255,92,56,.16)}
+h1{
+  margin:22px 0 0;font-size:clamp(38px,5.2vw,66px);line-height:1.04;letter-spacing:-.035em;font-weight:700;
+}
+h1 .hl{color:var(--accent);position:relative}
+h1 .hl::after{
+  content:"";position:absolute;left:0;right:0;bottom:.06em;height:2px;
+  background:linear-gradient(90deg,var(--accent),transparent);
+}
+h1 .thin{color:var(--dim);font-weight:400}
+.lede{margin:24px 0 0;max-width:560px;font-size:15.5px;line-height:1.8;color:var(--muted)}
+.lede b{color:var(--text);font-weight:500}
+.hero-actions{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:46px 0 0;border-top:1px solid var(--line)}
+.stats > div{padding:18px 16px 2px;border-left:1px solid var(--line)}
+.stats > div:first-child{border-left:0;padding-left:0}
+.stats dt{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.stats dd{margin:6px 0 0;font-family:var(--mono);font-size:22px;letter-spacing:-.02em;color:var(--text)}
+.stats dd small{font-size:11px;color:var(--dim);letter-spacing:0;margin-left:3px}
+
+.read-card{
+  border:1px solid var(--line);background:linear-gradient(180deg,#131417,#0b0c0e);
+  position:relative;padding:0 0 4px;
+}
+.read-card::before,.read-card::after{
+  content:"";position:absolute;width:10px;height:10px;border:1px solid var(--accent);pointer-events:none;
+}
+.read-card::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.read-card::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.read-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+.read-head h3{margin:0;font-size:14px;font-weight:600;letter-spacing:.02em}
+.read-list{list-style:none;margin:0;padding:0}
+.read-list li{display:grid;grid-template-columns:26px 1fr;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line)}
+.read-list li:last-child{border-bottom:0}
+.read-list .num{font-family:var(--mono);font-size:11px;color:var(--accent);padding-top:3px}
+.read-list b{display:block;font-size:13.5px;font-weight:600;margin-bottom:3px}
+.read-list p{margin:0;font-size:12.5px;line-height:1.65;color:var(--muted)}
+.read-foot{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10.5px;letter-spacing:.1em}
+.read-foot a{color:var(--muted);transition:color .2s}
+.read-foot a:hover{color:var(--accent)}
+
+/* ============ SECTION ============ */
+.section{padding:74px 0;border-top:1px solid var(--line);position:relative;scroll-margin-top:64px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;margin-bottom:34px}
+.sec-idx{display:flex;align-items:center;gap:10px;color:var(--accent);font-family:var(--mono);font-size:10.5px;letter-spacing:.16em}
+.sec-idx::before{content:"";width:16px;height:1px;background:var(--accent)}
+.sec-head h2{margin:12px 0 0;font-size:clamp(26px,3vw,38px);letter-spacing:-.03em;font-weight:700;line-height:1.15}
+.sec-desc{margin:0;max-width:440px;font-size:13.5px;line-height:1.75;color:var(--muted);text-align:right}
+.sec-desc code{font-family:var(--mono);font-size:12px;color:var(--accent);background:var(--accent-soft);padding:2px 6px}
+
+/* ============ ORDER ============ */
+.order-wrap{display:grid;grid-template-columns:1fr 372px;gap:20px;align-items:start}
+.config-card{border:1px solid var(--line);background:linear-gradient(180deg,#0e0f11,#0a0b0c)}
+.block{padding:24px;border-bottom:1px solid var(--line)}
+.block:last-child{border-bottom:0}
+.block-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.block-head .mono{color:var(--accent);font-size:10px}
+.block-head h3{margin:0;font-size:14.5px;font-weight:600;letter-spacing:.01em}
+.block-head .rule{flex:1;height:1px;background:var(--line)}
+
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cat{
+  position:relative;display:flex;flex-direction:column;gap:8px;text-align:left;
+  padding:16px;min-height:138px;background:#0d0e10;border:1px solid var(--line);
+  transition:.24s var(--ease);overflow:hidden;
+}
+.cat:hover{border-color:var(--line-2);background:#121316;transform:translateY(-2px)}
+.cat.is-active{border-color:rgba(255,92,56,.5);background:linear-gradient(180deg,rgba(255,92,56,.1),rgba(255,92,56,.015))}
+.cat.is-active::before{content:"";position:absolute;top:0;bottom:0;left:0;width:2px;background:var(--accent)}
+.cat-top{display:flex;align-items:center;justify-content:space-between}
+.cat-idx{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--dim)}
+.cat.is-active .cat-idx{color:var(--accent)}
+.cat-arrow{font-size:12px;color:var(--dim);transition:.24s var(--ease)}
+.cat:hover .cat-arrow{color:var(--text);transform:translate(2px,-2px)}
+.cat-name{font-size:14.5px;font-weight:600;line-height:1.35;letter-spacing:.01em}
+.cat-desc{font-size:11.5px;line-height:1.55;color:var(--muted)}
+.cat-foot{margin-top:auto;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--dim)}
+.cat-foot .tag-mini{border:1px solid var(--line);padding:2px 5px}
+.cat.is-active .cat-foot .tag-mini{border-color:rgba(255,92,56,.35);color:var(--accent)}
+
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{
+  padding:7px 14px;font-size:13px;color:var(--muted);border:1px solid var(--line);
+  background:#0d0e10;transition:.2s var(--ease);
+}
+.chip:hover{color:var(--text);border-color:var(--line-2)}
+.chip.is-active{color:#0a0a0a;background:var(--text);border-color:var(--text);font-weight:600}
+.chip .c-sub{font-family:var(--mono);font-size:10px;opacity:.55;margin-left:6px}
+
+.spec{display:grid;grid-template-columns:16px 1fr auto;align-items:center;gap:16px;width:100%;text-align:left;
+  padding:14px 16px;border:1px solid var(--line);background:#0d0e10;transition:.2s var(--ease)}
+.spec+.spec{margin-top:8px}
+.spec:hover{border-color:var(--line-2);background:#111215}
+.spec.is-active{border-color:rgba(255,92,56,.5);background:rgba(255,92,56,.055)}
+.radio{width:15px;height:15px;border:1px solid var(--line-2);border-radius:50%;position:relative;flex:none;transition:.2s}
+.spec.is-active .radio{border-color:var(--accent)}
+.spec.is-active .radio::after{content:"";position:absolute;inset:3px;background:var(--accent);border-radius:50%}
+.spec-name{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;flex-wrap:wrap}
+.spec-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:5px;font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.02em}
+.spec-meta b{color:var(--muted);font-weight:400}
+.spec-price{text-align:right;white-space:nowrap}
+.spec-price b{display:block;font-family:var(--mono);font-size:17px;font-weight:600;letter-spacing:-.02em}
+.spec-price i{display:block;font-family:var(--mono);font-style:normal;font-size:10.5px;color:var(--muted);letter-spacing:.02em}
+.tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;padding:2px 6px;border:1px solid var(--line-2);color:var(--muted);white-space:nowrap}
+.tag-accent{border-color:rgba(255,92,56,.4);color:var(--accent);background:rgba(255,92,56,.07)}
+.tag-teal{border-color:rgba(55,216,172,.35);color:var(--teal);background:rgba(55,216,172,.06)}
+.tag-warn{border-color:rgba(255,92,56,.3);color:#ff8e70}
+
+.field{margin-bottom:16px}
+.field:last-child{margin-bottom:0}
+.field-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+.field label{font-size:13px;color:var(--muted)}
+.field label .req{color:var(--accent);margin-left:3px}
+.field-hint{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--dim)}
+.input{
+  width:100%;padding:13px 14px;background:#0b0c0e;border:1px solid var(--line);
+  color:var(--text);font-size:14px;outline:none;transition:.2s var(--ease);
+}
+.input::placeholder{color:#4e535b}
+.input:focus{border-color:rgba(255,92,56,.55);background:#0d0e10;box-shadow:0 0 0 3px rgba(255,92,56,.08)}
+.field.has-err .input{border-color:rgba(255,92,56,.65)}
+.err{display:none;margin:7px 0 0;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:#ff8e70}
+.field.has-err .err{display:block}
+
+.qty-row{display:flex;gap:10px;align-items:stretch}
+.qty-box{display:flex;align-items:stretch;border:1px solid var(--line);background:#0b0c0e;flex:1;transition:.2s}
+.qty-box:focus-within{border-color:rgba(255,92,56,.55);box-shadow:0 0 0 3px rgba(255,92,56,.08)}
+.qty-btn{width:46px;display:grid;place-items:center;color:var(--muted);font-size:17px;transition:.18s}
+.qty-btn:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.qty-field{flex:1;display:flex;align-items:center;gap:6px;padding-right:14px}
+.qty-field input{width:100%;background:none;border:0;outline:none;color:var(--text);font-family:var(--mono);font-size:16px;letter-spacing:-.01em;padding:13px 0 13px 4px}
+.qty-field input::-webkit-outer-spin-button,.qty-field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.qty-field input[type=number]{-moz-appearance:textfield}
+.qty-unit{font-family:var(--mono);font-size:11px;color:var(--dim);white-space:nowrap}
+.presets{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.preset{padding:0 12px;border:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--muted);transition:.18s}
+.preset:hover{border-color:var(--line-2);color:var(--text)}
+.preset.is-active{border-color:rgba(255,92,56,.5);color:var(--accent);background:rgba(255,92,56,.08)}
+
+/* ============ SUMMARY ============ */
+.summary{position:sticky;top:84px;border:1px solid var(--line-2);background:linear-gradient(180deg,#131417,#0b0c0e)}
+.sum-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+.sum-head .mono{color:var(--dim)}
+.sum-state{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;padding:3px 7px;border:1px solid var(--line-2);color:var(--muted)}
+.sum-state.on{border-color:rgba(55,216,172,.4);color:var(--teal);background:rgba(55,216,172,.07)}
+.sum-rows{padding:6px 18px 14px}
+.sum-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.06)}
+.sum-row:last-child{border-bottom:0}
+.sum-row span{font-size:12.5px;color:var(--dim);flex:none}
+.sum-row b{font-size:12.5px;font-weight:500;text-align:right;line-height:1.5;word-break:break-word}
+.sum-row b.mono-v{font-family:var(--mono);font-size:12px;letter-spacing:0}
+.sum-total{margin:0 18px;padding:16px;background:#0b0c0e;border:1px solid var(--line)}
+.sum-total-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.sum-total-top span{font-size:12px;color:var(--muted)}
+.sum-total-top b{font-family:var(--mono);font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1;color:#fff}
+.sum-total-top b.is-warn{color:#ff8e70}
+.sum-formula{margin:9px 0 0;font-family:var(--mono);font-size:10.5px;letter-spacing:.01em;color:var(--dim);word-break:break-word}
+.sum-warn{display:none;margin:10px 18px 0;padding:9px 11px;border:1px solid rgba(255,92,56,.32);background:rgba(255,92,56,.08);font-size:11.5px;line-height:1.6;color:#ffb39e}
+.sum-warn.show{display:block}
+.sum-action{padding:14px 18px 10px}
+.sum-hint{margin:0;padding:0 18px 18px;font-family:var(--mono);font-size:9.5px;line-height:1.7;letter-spacing:.03em;color:var(--dim)}
+
+/* ============ PAY ============ */
+.pay-banner{
+  display:none;align-items:flex-start;gap:12px;padding:14px 16px;margin-bottom:18px;
+  border:1px solid var(--line-2);background:#0e0f11;font-size:13px;line-height:1.65;
+}
+.pay-banner.show{display:flex}
+.pay-banner .pb-icon{font-family:var(--mono);font-size:11px;padding:2px 6px;border:1px solid currentColor;flex:none;margin-top:2px}
+.pay-banner.info{border-color:rgba(55,216,172,.32);background:rgba(55,216,172,.06);color:#bff3e4}
+.pay-banner.warn{border-color:rgba(255,92,56,.4);background:rgba(255,92,56,.09);color:#ffc0ae}
+.pay-banner b{color:#fff}
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pay-card{border:1px solid var(--line);background:linear-gradient(180deg,#101113,#0a0b0c);transition:.3s var(--ease);position:relative;overflow:hidden}
+.pay-card.is-idle{opacity:.62}
+.pay-card.is-rec{border-color:rgba(255,92,56,.45);box-shadow:0 0 0 1px rgba(255,92,56,.1) inset}
+.pay-card.is-blocked .qr-wrap{opacity:.28;filter:grayscale(1)}
+.pay-card.is-blocked{border-color:rgba(255,92,56,.28)}
+.pay-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.pay-head .mono{color:var(--accent);font-size:10px}
+.pay-head h3{margin:7px 0 0;font-size:16px;font-weight:600;letter-spacing:.01em}
+.badge{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;padding:4px 8px;border:1px solid var(--line-2);color:var(--muted);white-space:nowrap}
+.badge.ok{border-color:rgba(55,216,172,.4);color:var(--teal);background:rgba(55,216,172,.07)}
+.badge.rec{border-color:rgba(255,92,56,.5);color:var(--accent);background:rgba(255,92,56,.1)}
+.badge.no{border-color:rgba(255,92,56,.35);color:#ff8e70;background:rgba(255,92,56,.07)}
+.pay-body{display:grid;grid-template-columns:auto 1fr;gap:22px;padding:20px 18px 22px;align-items:start}
+.qr-wrap{width:168px;flex:none;position:relative}
+.qr-frame{
+  width:168px;height:168px;display:grid;place-items:center;position:relative;
+  border:1px dashed rgba(255,255,255,.22);background:#0b0c0e;color:rgba(255,255,255,.36);
+}
+.qr-frame svg{width:128px;height:128px;display:block}
+.qr-frame img{width:100%;height:100%;object-fit:contain;display:block;background:#fff;padding:7px}
+.qr-flag{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  padding:4px 8px;background:#0b0c0e;border:1px solid rgba(255,92,56,.5);
+  font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--accent);white-space:nowrap;
+}
+.qr-foot{margin:9px 0 0;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--dim);text-align:center}
+.pay-info{min-width:0}
+.pay-amount{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+.pay-amount span{font-size:11.5px;color:var(--dim)}
+.pay-amount b{display:block;margin-top:3px;font-family:var(--mono);font-size:26px;letter-spacing:-.03em;font-weight:600}
+.pay-note{margin:0 0 12px;font-size:12.5px;line-height:1.7;color:var(--muted)}
+.pay-note b{color:var(--text);font-weight:600}
+.copy-box{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#0b0c0e;padding:8px 8px 8px 11px}
+.copy-box code{
+  flex:1;min-width:0;font-family:var(--mono);font-size:11.5px;color:var(--muted);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.copy-btn{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;padding:4px 8px;border:1px solid var(--line-2);color:var(--muted);transition:.18s;flex:none}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.pay-rules{list-style:none;margin:0;padding:0}
+.pay-rules li{display:flex;gap:9px;padding:7px 0;font-size:12.5px;line-height:1.6;color:var(--muted);border-bottom:1px dashed rgba(255,255,255,.06)}
+.pay-rules li:last-child{border-bottom:0}
+.pay-rules li::before{content:"›";color:var(--accent);font-family:var(--mono);flex:none}
+.pay-rules b{color:var(--text);font-weight:500}
+.pay-foot{
+  display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:space-between;align-items:center;
+  margin-top:18px;padding-top:16px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--dim);line-height:1.8;
+}
+.pay-foot span b{color:var(--muted);font-weight:400}
+
+/* ============ NOTICE / FAQ ============ */
+.notice-grid{display:grid;grid-template-columns:.86fr 1.14fr;gap:20px;align-items:start}
+.rules-card{border:1px solid var(--line);background:linear-gradient(180deg,#101113,#0a0b0c)}
+.rules-head{padding:18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.rules-head h3{margin:0;font-size:15px;font-weight:600}
+.rules-body{padding:6px 18px 18px}
+.rules-body .rule-item{display:grid;grid-template-columns:32px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.rules-body .rule-item:last-child{border-bottom:0;padding-bottom:4px}
+.rule-num{font-family:var(--mono);font-size:11px;color:var(--accent);padding-top:2px;letter-spacing:.04em}
+.rule-item b{display:block;font-size:13.5px;font-weight:600;margin-bottom:4px}
+.rule-item p{margin:0;font-size:12.5px;line-height:1.7;color:var(--muted)}
+.rule-item p em{font-style:normal;color:var(--text);border-bottom:1px solid rgba(255,92,56,.5)}
+
+.faq{border:1px solid var(--line);background:linear-gradient(180deg,#101113,#0a0b0c)}
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-item:last-child{border-bottom:0}
+.faq-q{display:grid;grid-template-columns:34px 1fr 20px;align-items:center;gap:12px;width:100%;text-align:left;padding:18px}
+.faq-num{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.08em}
+.faq-q span:nth-child(2){font-size:13.8px;font-weight:500;line-height:1.5}
+.faq-icon{font-family:var(--mono);font-size:16px;color:var(--muted);text-align:center;transition:transform .3s var(--ease),color .2s}
+.faq-q:hover .faq-q-txt{color:#fff}
+.faq-q:hover .faq-icon{color:var(--accent)}
+.faq-item.open .faq-icon{transform:rotate(45deg);color:var(--accent)}
+.faq-item.open .faq-num{color:var(--accent)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .38s var(--ease)}
+.faq-a-in{padding:0 18px 20px 64px;font-size:13px;line-height:1.85;color:var(--muted)}
+.faq-a-in b{color:var(--text);font-weight:500}
+.faq-a-in code{font-family:var(--mono);font-size:12px;color:#ffb39e;background:rgba(255,92,56,.09);padding:2px 5px}
+
+/* ============ TABLE ============ */
+.tbl-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center}
+.filter{
+  padding:7px 14px;font-size:12.5px;color:var(--muted);border:1px solid var(--line);background:#0d0e10;transition:.2s var(--ease);
+}
+.filter:hover{color:var(--text);border-color:var(--line-2)}
+.filter.is-active{color:#0a0a0a;background:var(--text);border-color:var(--text);font-weight:600}
+.filter .c-count{font-family:var(--mono);font-size:10px;opacity:.6;margin-left:5px}
+.tbl-toolbar .spacer{flex:1}
+.tbl-toolbar .tbl-meta{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--dim)}
+.tbl-scroll{border:1px solid var(--line);overflow-x:auto;background:#0b0c0e}
+table{width:100%;border-collapse:collapse;min-width:940px}
+thead th{
+  text-align:left;padding:12px 14px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;font-weight:400;
+  color:var(--dim);text-transform:uppercase;border-bottom:1px solid var(--line-2);background:#0e0f11;white-space:nowrap;
+}
+tbody td{padding:14px;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{transition:background .18s}
+tbody tr:hover{background:rgba(255,255,255,.028)}
+td .t-cat{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--accent)}
+td .t-name{font-weight:600}
+td .t-sub{display:block;font-family:var(--mono);font-size:10px;color:var(--dim);margin-top:2px}
+td.num{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+td.num b{font-size:14px;font-weight:600}
+td.num i{font-style:normal;font-size:10px;color:var(--dim);margin-left:4px}
+.t-pick{padding:5px 11px;border:1px solid var(--line-2);font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted);transition:.18s;white-space:nowrap}
+.t-pick:hover{border-color:var(--accent);color:var(--accent);background:rgba(255,92,56,.08)}
+.t-note{font-size:12px;color:var(--muted);max-width:190px;line-height:1.55}
+
+/* ============ FOOTER ============ */
+.footer{border-top:1px solid var(--line);padding:56px 0 32px;position:relative;z-index:1;background:linear-gradient(180deg,transparent,rgba(255,92,56,.035))}
+.foot-grid{display:grid;grid-template-columns:1.4fr repeat(3,.6fr);gap:32px}
+.foot-brand p{margin:14px 0 0;max-width:300px;font-size:12.5px;line-height:1.8;color:var(--dim)}
+.foot-col h4{margin:0 0 12px;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--dim);font-weight:400}
+.foot-col a,.foot-col button{display:block;font-size:13px;color:var(--muted);padding:5px 0;transition:.18s;text-align:left}
+.foot-col a:hover,.foot-col button:hover{color:var(--text)}
+.wordmark{
+  margin-top:48px;font-size:clamp(46px,12.5vw,168px);line-height:.82;font-weight:700;letter-spacing:-.055em;
+  color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.13);user-select:none;white-space:nowrap;
+}
+.wordmark span{-webkit-text-stroke:0;color:rgba(255,92,56,.5)}
+.foot-bottom{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;margin-top:26px;padding:18px 150px 0 0;border-top:1px solid var(--line);font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--dim)}
+
+/* ============ FAB + MODAL ============ */
+.fab{
+  position:fixed;right:24px;bottom:24px;z-index:70;display:flex;align-items:center;gap:9px;
+  padding:12px 18px;background:var(--accent);color:#0a0a0a;font-size:13px;font-weight:600;
+  box-shadow:0 12px 30px -10px rgba(255,92,56,.7);transition:.24s var(--ease);
+}
+.fab:hover{transform:translateY(-2px);background:var(--accent-2)}
+.fab .fab-dot{width:6px;height:6px;border-radius:50%;background:#0a0a0a;opacity:.7}
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:24px}
+.modal.open{display:flex}
+.modal-bg{position:absolute;inset:0;background:rgba(4,4,5,.78);backdrop-filter:blur(6px)}
+.modal-card{
+  position:relative;width:min(760px,100%);max-height:88vh;overflow:auto;
+  border:1px solid var(--line-2);background:#0d0e10;box-shadow:0 40px 100px -30px #000;
+  animation:modalIn .28s var(--ease);
+}
+@keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 22px;border-bottom:1px solid var(--line)}
+.modal-head h3{margin:6px 0 0;font-size:19px;font-weight:600;letter-spacing:-.01em}
+.modal-close{font-family:var(--mono);font-size:16px;color:var(--muted);padding:2px 6px;transition:.18s}
+.modal-close:hover{color:var(--accent)}
+.modal-body{display:grid;grid-template-columns:auto 1fr;gap:24px;padding:22px}
+.modal-body .qr-frame{width:186px;height:186px}
+.modal-body .qr-frame svg{width:142px;height:142px}
+.modal-sub{font-size:13px;line-height:1.8;color:var(--muted);margin:0 0 14px}
+.modal-sub b{color:var(--text);font-weight:500}
+.modal-list{list-style:none;margin:0;padding:0}
+.modal-list li{position:relative;padding:9px 0 9px 20px;font-size:12.8px;line-height:1.7;color:var(--muted);border-top:1px solid var(--line)}
+.modal-list li:first-child{border-top:0}
+.modal-list li::before{content:"—";position:absolute;left:0;color:var(--accent);font-family:var(--mono);font-size:10px;top:9px}
+
+.toast{
+  position:fixed;left:50%;bottom:34px;transform:translate(-50%,18px);z-index:120;
+  padding:11px 18px;border:1px solid rgba(255,92,56,.4);background:#141518;color:#fff;
+  font-size:12.5px;opacity:0;pointer-events:none;transition:.28s var(--ease);max-width:min(520px,calc(100% - 40px));
+  box-shadow:0 18px 40px -18px #000;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@keyframes shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(2px)}30%,50%,70%{transform:translateX(-3px)}40%,60%{transform:translateX(3px)}}
+.shake{animation:shake .5s var(--ease)}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .75s var(--ease),transform .75s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:1100px){
+  .hero-grid{grid-template-columns:1fr;gap:40px}
+  .read-card{max-width:560px}
+  .order-wrap{grid-template-columns:1fr}
+  .summary{position:static}
+  .notice-grid{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr 1fr;gap:28px}
+  .sec-desc{display:none}
+}
+@media (max-width:860px){
+  .nav-links{display:none}
+  .pay-grid{grid-template-columns:1fr}
+  .cat-grid{grid-template-columns:1fr}
+  .cat{min-height:0;flex-direction:row;align-items:center;gap:14px;flex-wrap:wrap}
+  .cat-top{width:100%;order:-1}
+  .cat-foot{width:100%;margin-top:2px}
+  .spec{grid-template-columns:16px 1fr}
+  .spec-price{grid-column:2;text-align:left;display:flex;align-items:baseline;gap:8px;margin-top:4px}
+  .spec-price b{display:inline}
+  .stats{grid-template-columns:1fr 1fr}
+  .stats > div:nth-child(3){border-left:0;padding-left:0}
+  .stats > div:nth-child(-n+2){border-bottom:1px solid var(--line);padding-bottom:16px}
+  .modal-body{grid-template-columns:1fr}
+  /* 价目表转为卡片列表 */
+  .tbl-scroll{border:0;background:none;overflow:visible}
+  table{min-width:0;width:100%;display:block}
+  thead{display:none}
+  tbody{display:block}
+  tbody tr{display:block;border:1px solid var(--line);background:#0b0c0e;padding:14px 16px;margin-bottom:10px}
+  tbody tr:hover{background:#0b0c0e}
+  tbody td{display:flex;align-items:baseline;justify-content:space-between;gap:4px;padding:4px 0;border:0;font-size:12.5px}
+  tbody td[data-label]::before{content:attr(data-label);font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--dim);flex:none;text-transform:uppercase;margin-right:auto}
+  td.cat-cell{padding:0 0 8px}
+  td.name-cell{display:block;padding:0 0 10px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+  td.name-cell .t-name{font-size:15px}
+  td.name-cell .t-sub{margin-top:3px}
+  td.pick-cell{padding-top:10px;justify-content:flex-end}
+  td.pick-cell .t-pick{width:100%;text-align:center;padding:8px}
+  td .t-note{max-width:none;text-align:right;font-size:12px}
+}
+@media (max-width:640px){
+  .wrap,.nav-in{width:calc(100% - 36px)}
+  h1{font-size:clamp(28px,7.4vw,40px);letter-spacing:-.03em;text-wrap:balance}
+  .hero{padding:112px 0 56px}
+  .section{padding:52px 0}
+  .block{padding:18px}
+  .qty-row{flex-wrap:wrap}
+  .presets{width:100%;margin-left:0}
+  .preset{flex:1;padding:8px 0;text-align:center}
+  .pay-body{grid-template-columns:1fr;justify-items:center}
+  .pay-info{width:100%}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .fab{right:14px;bottom:14px;padding:11px 15px;font-size:12px}
+  .footer{padding-bottom:86px}
+  .foot-bottom{padding-right:0}
+  .sec-head{flex-direction:column;align-items:flex-start;gap:8px}
+  .modal-body{padding:18px}
+  .modal-body .qr-frame{width:100%;max-width:220px;height:200px}
+  .faq-a-in{padding-left:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= NAV ================= -->
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top">
+      <span class="brand-mark">TK</span>
+      <span class="brand-txt">FLOW<span class="slash">//</span>ORDER</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#order" data-nav="order"><i>01</i>下单台</a>
+      <a href="#pay" data-nav="pay"><i>02</i>支付</a>
+      <a href="#notice" data-nav="notice"><i>03</i>必读</a>
+      <a href="#pricing" data-nav="pricing"><i>04</i>价目表</a>
+    </nav>
+    <div class="nav-right">
+      <span class="status"><span class="dot"></span>服务在线</span>
+      <button class="btn btn-ghost" data-open-cs>联系客服</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <div class="kicker"><span class="dot"></span>TIKTOK SERVICE TERMINAL · TIKTOK ONLY</div>
+          <h1>选规格、算价格、<br><span class="hl">扫码支付</span>，<span class="thin">一条流水线。</span></h1>
+          <p class="lede">
+            TikTok 官投涨粉与播放、满月白号、自动付款广告户。选择类目与规格后系统自动带出
+            <b>单价、起订量、交货时长</b>，实时结算，下单后扫码支付并添加客服完成人工核销。
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#order">开始下单 <span class="arr">→</span></a>
+            <a class="btn btn-ghost" href="#pricing">查看完整价目</a>
+          </div>
+          <dl class="stats">
+            <div><dt>类目</dt><dd>03<small>CAT</small></dd></div>
+            <div><dt>规格</dt><dd>12<small>SKU</small></dd></div>
+            <div><dt>交付</dt><dd>1-6<small>DAY</small></dd></div>
+            <div><dt>扫码直付</dt><dd>100-2000<small>CNY</small></dd></div>
+          </dl>
+        </div>
+
+        <aside class="read-card">
+          <div class="read-head">
+            <h3>下单前必读</h3>
+            <span class="mono">PRE-FLIGHT</span>
+          </div>
+          <ul class="read-list">
+            <li>
+              <span class="num">01</span>
+              <div><b>一单一结，勿同时下单同类服务</b><p>同类服务并行下单会导致数据冲突，售后无法判定责任，请完成一单后再下同类型订单。</p></div>
+            </li>
+            <li>
+              <span class="num">02</span>
+              <div><b>账号需保持公开状态</b><p>下单及交付期间请勿设为私密、更改昵称头像或隐私设置，否则投放中断不予补单。</p></div>
+            </li>
+            <li>
+              <span class="num">03</span>
+              <div><b>售后范围以规格为准</b><p>官投涨粉提供 3 天售后；播放类为「不补」服务。掉量请凭下单链接与支付截图联系客服。</p></div>
+            </li>
+          </ul>
+          <div class="read-foot">
+            <span>完整规则 / FAQ</span>
+            <a href="#notice">READ MORE →</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ORDER ================= -->
+  <section class="section" id="order">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <span class="sec-idx">01 / CONFIGURE</span>
+          <h2>配置你的订单</h2>
+        </div>
+        <p class="sec-desc">选择类目 → 项目 → 规格，单价与起订量自动带出；费用按 <code>数量 ÷ 基础数量 × 单价</code> 实时计算。</p>
+      </div>
+
+      <div class="order-wrap reveal">
+        <form class="config-card" id="orderForm" novalidate>
+          <div class="block">
+            <div class="block-head"><span class="mono">STEP 01</span><h3>选择服务类目</h3><span class="rule"></span></div>
+            <div class="cat-grid" id="catGrid"></div>
+          </div>
+
+          <div class="block">
+            <div class="block-head"><span class="mono">STEP 02</span><h3>选择项目与规格</h3><span class="rule"></span></div>
+            <div class="chip-row" id="itemRow"></div>
+            <div class="spec-list" id="specList"></div>
+          </div>
+
+          <div class="block">
+            <div class="block-head"><span class="mono">STEP 03</span><h3>填写下单信息</h3><span class="rule"></span></div>
+            <div class="field" id="linkField">
+              <div class="field-top">
+                <label for="linkInput" id="linkLabel">链接 / 账号<span class="req">*</span></label>
+                <span class="field-hint" id="linkHint">必填</span>
+              </div>
+              <input class="input" id="linkInput" type="text" autocomplete="off" placeholder="输入 TikTok 账号 ID 或视频链接">
+              <p class="err" id="linkErr">请填写下单链接或账号</p>
+            </div>
+
+            <div class="field" id="qtyField">
+              <div class="field-top">
+                <label for="qtyInput">数量<span class="req">*</span></label>
+                <span class="field-hint" id="qtyHint">最小起订 1,000</span>
+              </div>
+              <div class="qty-row">
+                <div class="qty-box">
+                  <button type="button" class="qty-btn" data-step="-1" aria-label="减少">−</button>
+                  <div class="qty-field">
+                    <input id="qtyInput" type="number" inputmode="numeric" min="1" step="1">
+                    <span class="qty-unit" id="qtyUnit">粉</span>
+                  </div>
+                  <button type="button" class="qty-btn" data-step="1" aria-label="增加">+</button>
+                </div>
+                <div class="presets" id="qtyPresets"></div>
+              </div>
+              <p class="err" id="qtyErr">数量不符合起订规则</p>
+            </div>
+          </div>
+        </form>
+
+        <aside class="summary" id="summaryCard">
+          <div class="sum-head">
+            <span class="mono">ORDER DRAFT</span>
+            <span class="sum-state" id="sumState">未选择</span>
+          </div>
+          <div class="sum-rows">
+            <div class="sum-row"><span>服务类目</span><b id="sumCat">—</b></div>
+            <div class="sum-row"><span>项目</span><b id="sumItem">—</b></div>
+            <div class="sum-row"><span>规格</span><b id="sumSpec">—</b></div>
+            <div class="sum-row"><span>单价</span><b class="mono-v" id="sumPrice">—</b></div>
+            <div class="sum-row"><span>数量</span><b class="mono-v" id="sumQty">—</b></div>
+            <div class="sum-row"><span>交货时长</span><b id="sumDelivery">—</b></div>
+            <div class="sum-row"><span>售后</span><b id="sumWarranty">—</b></div>
+            <div class="sum-row"><span>备注</span><b id="sumNote">—</b></div>
+          </div>
+          <div class="sum-total">
+            <div class="sum-total-top">
+              <span>应付总额</span>
+              <b id="sumTotal">¥0</b>
+            </div>
+            <p class="sum-formula" id="sumFormula">数量 ÷ 基础数量 × 单价</p>
+          </div>
+          <div class="sum-warn" id="sumWarn"></div>
+          <div class="sum-action">
+            <button type="submit" form="orderForm" class="btn btn-primary btn-block" id="submitBtn">生成支付信息 <span class="arr">→</span></button>
+          </div>
+          <p class="sum-hint">LOCAL CALC · 页面纯前端运行，不上传任何数据。<br>支付后请扫码添加客服完成核销。</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PAY ================= -->
+  <section class="section" id="pay">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <span class="sec-idx">02 / PAYMENT</span>
+          <h2>支付与核销</h2>
+        </div>
+        <p class="sec-desc">单笔 ¥100 - ¥2,000 支持支付宝扫码直付；低于或超出区间请走客服微信人工处理。</p>
+      </div>
+
+      <div class="pay-banner" id="payBanner">
+        <span class="pb-icon" id="payBannerIcon">i</span>
+        <div id="payBannerText">完成左侧配置并生成支付信息后，此处显示应付金额与收款码。</div>
+      </div>
+
+      <div class="pay-grid reveal">
+        <article class="pay-card is-idle" id="alipayCard">
+          <div class="pay-head">
+            <div>
+              <span class="mono">PATH A</span>
+              <h3>支付宝扫码支付</h3>
+            </div>
+            <span class="badge" id="alipayBadge">待生成</span>
+          </div>
+          <div class="pay-body">
+            <div class="qr-wrap">
+              <div class="qr-frame" id="alipayQr"></div>
+              <p class="qr-foot">ALIPAY · 收款码</p>
+            </div>
+            <div class="pay-info">
+              <div class="pay-amount">
+                <span>应付金额</span>
+                <b id="alipayAmount">—</b>
+              </div>
+              <p class="pay-note">支付时请在备注填写您的 <b>下单链接 / 账号</b>，客服凭备注核销。</p>
+              <div class="copy-box">
+                <code id="alipayTarget">生成订单后显示</code>
+                <button type="button" class="copy-btn" data-copy="#alipayTarget">复制</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="pay-card is-idle" id="wechatCard">
+          <div class="pay-head">
+            <div>
+              <span class="mono">PATH B</span>
+              <h3>客服微信处理</h3>
+            </div>
+            <span class="badge" id="wechatBadge">待生成</span>
+          </div>
+          <div class="pay-body">
+            <div class="qr-wrap">
+              <div class="qr-frame" id="wechatQr"></div>
+              <p class="qr-foot">WECHAT · 客服</p>
+            </div>
+            <div class="pay-info">
+              <div class="pay-amount">
+                <span>适用场景</span>
+                <b style="font-size:18px" id="wechatScene">大额 / 小额 / 异常</b>
+              </div>
+              <ul class="pay-rules">
+                <li>单笔 <b>高于 ¥2,000</b> 的大额充值</li>
+                <li>单笔 <b>低于 ¥100</b> 的首次测试</li>
+                <li>扫码支付遇到问题或需要开具记录</li>
+              </ul>
+              <p class="pay-note" style="margin-top:12px">添加后发送 <b>下单链接</b> 与 <b>支付截图</b>，客服人工核销并安排交付。</p>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="pay-foot">
+        <span><b>服务时间</b> · 每日 8:00 - 24:00，请提前安排资金</span>
+        <span><b>注意</b> · 收款码为占位素材，替换页面 CONFIG 中的图片路径后生效</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= NOTICE / FAQ ================= -->
+  <section class="section" id="notice">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <span class="sec-idx">03 / POLICY</span>
+          <h2>交付规则与常见问题</h2>
+        </div>
+        <p class="sec-desc">下单前请确认账号状态与售后范围；有疑问先咨询客服，避免交付不及预期。</p>
+      </div>
+
+      <div class="notice-grid reveal">
+        <div class="rules-card">
+          <div class="rules-head">
+            <h3>交付与售后规则</h3>
+            <span class="mono">SLA</span>
+          </div>
+          <div class="rules-body">
+            <div class="rule-item">
+              <span class="rule-num">01</span>
+              <div><b>一单一结</b><p>不要同时下单同类服务，否则数据交叉、售后无法判定，<em>同类型需间隔完成后再下</em>。</p></div>
+            </div>
+            <div class="rule-item">
+              <span class="rule-num">02</span>
+              <div><b>账号公开状态</b><p>交付期间账号须保持公开，勿修改资料与隐私设置；私密账号不交付、不顺延。</p></div>
+            </div>
+            <div class="rule-item">
+              <span class="rule-num">03</span>
+              <div><b>补单与不补</b><p>官投涨粉 <em>3 天售后</em>内异常掉量可补；播放类标注「不补」，下单即视为接受。</p></div>
+            </div>
+            <div class="rule-item">
+              <span class="rule-num">04</span>
+              <div><b>支付与核销</b><p>扫码支付需备注下单链接或账号，客服人工核销后开始执行，<em>每日 8:00 - 24:00</em>。</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq" id="faq">
+          <div class="faq-item open">
+            <button type="button" class="faq-q">
+              <span class="faq-num">Q1</span>
+              <span class="faq-q-txt">同一时间可以下单多个服务吗？</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-a">
+              <div class="faq-a-in">不能。系统按<b>一单一结</b>执行，同类服务并行下单会造成投放冲突、数据交叉，售后无法判定责任。请完成一单（交付结束后）再下同类型订单，不同类型服务可分别下单。</div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              <span class="faq-num">Q2</span>
+              <span class="faq-q-txt">掉粉、掉播放怎么处理？</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-a">
+              <div class="faq-a-in">官投涨粉提供 <b>3 天售后</b>，期限内出现明显异常掉量请联系客服补单；播放类规格标注「不补」，不做售后补量。申请售后请提供<b>下单链接、支付截图</b>，客服核对后处理。</div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              <span class="faq-num">Q3</span>
+              <span class="faq-q-txt">下单账号需要满足什么条件？</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-a">
+              <div class="faq-a-in">账号需处于<b>公开状态</b>，下单及交付期间不要修改头像、昵称、简介与隐私设置，避免投放中断。请填写准确的账号 ID 或视频链接，填写错误导致的交付偏差不在售后范围内。</div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              <span class="faq-num">Q4</span>
+              <span class="faq-q-txt">为什么同样是涨粉，价格不一样？</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-a">
+              <div class="faq-a-in">官投涨粉按<b>阶梯 + 交货速度</b>定价：<code>1,000</code> 起下单 55 元、1-2 天交付；<code>10,000</code> 档按 2-3 天 419 元、4-5 天 399 元、5-6 天 379 元。交货越慢单价越低，数量须为对应阶梯的整数倍。</div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              <span class="faq-num">Q5</span>
+              <span class="faq-q-txt">支付完成后多久开始执行？</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-a">
+              <div class="faq-a-in">客服人工核销后开始排期，官投通常 <b>1-2 天内起量</b>。请支付后立即扫码添加客服微信，发送<b>下单链接与支付截图</b>；未联系客服可能导致核销延迟。</div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              <span class="faq-num">Q6</span>
+              <span class="faq-q-txt">哪些金额不能直接扫码支付？</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-a">
+              <div class="faq-a-in">单笔 <b>低于 ¥100</b> 或 <b>高于 ¥2,000</b> 时系统不提供扫码直付，请扫码添加客服微信线下处理。服务时间为<b>每日 8:00 - 24:00</b>，大额请提前安排资金。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PRICING ================= -->
+  <section class="section" id="pricing">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <span class="sec-idx">04 / PRICING</span>
+          <h2>完整价目表</h2>
+        </div>
+        <p class="sec-desc">数据来源于官方投流价格表，可点击「选用」直接带入上方配置。</p>
+      </div>
+
+      <div class="reveal">
+        <div class="tbl-toolbar">
+          <button type="button" class="filter is-active" data-filter="all">全部 <span class="c-count">12</span></button>
+          <button type="button" class="filter" data-filter="ads">ADS 官投 <span class="c-count">6</span></button>
+          <button type="button" class="filter" data-filter="account">满月白号 <span class="c-count">4</span></button>
+          <button type="button" class="filter" data-filter="adspay">广告户 <span class="c-count">2</span></button>
+          <span class="spacer"></span>
+          <span class="tbl-meta" id="tblMeta">SHOWING 12 / 12</span>
+        </div>
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>类目</th>
+                <th>项目 / 规格</th>
+                <th>交货时长</th>
+                <th>单价</th>
+                <th>售后</th>
+                <th>最小起订</th>
+                <th>备注</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tblBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="#top">
+          <span class="brand-mark">TK</span>
+          <span class="brand-txt">FLOW<span class="slash">//</span>ORDER</span>
+        </a>
+        <p>TikTok 服务自助下单台。纯前端运行，价格与起订量取自官方投流价格表；支付与交付由客服人工核销跟进。</p>
+      </div>
+      <div class="foot-col">
+        <h4>NAVIGATE</h4>
+        <a href="#order">下单台</a>
+        <a href="#pay">支付方式</a>
+        <a href="#pricing">价目表</a>
+        <a href="#notice">必读 / FAQ</a>
+      </div>
+      <div class="foot-col">
+        <h4>SERVICE</h4>
+        <a href="#pricing">ADS 官投</a>
+        <a href="#pricing">满月白号</a>
+        <a href="#pricing">广告户</a>
+        <button type="button" data-open-cs>联系客服</button>
+      </div>
+      <div class="foot-col">
+        <h4>SUPPORT</h4>
+        <button type="button" data-open-cs>售后反馈</button>
+        <a href="#notice">补单规则</a>
+        <a href="#notice">服务时间</a>
+      </div>
+    </div>
+    <div class="wordmark">TK<span>//</span>FLOW</div>
+    <div class="foot-bottom">
+      <span>© 2026 TK//FLOW · TIKTOK SERVICE TERMINAL</span>
+      <span>价格以客服确认为准 · 本页为展示与下单辅助工具</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= FLOATING + MODAL ================= -->
+<button class="fab" type="button" data-open-cs><span class="fab-dot"></span>联系客服</button>
+
+<div class="modal" id="csModal" aria-hidden="true">
+  <div class="modal-bg" data-close-cs></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="联系客服">
+    <div class="modal-head">
+      <div>
+        <span class="mono">SUPPORT · WECHAT</span>
+        <h3>联系客服 / 售后反馈</h3>
+      </div>
+      <button type="button" class="modal-close" data-close-cs aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="qr-wrap">
+        <div class="qr-frame" id="modalQr"></div>
+        <p class="qr-foot">WECHAT · 客服二维码</p>
+      </div>
+      <div>
+        <p class="modal-sub">下单成功后，请务必<b>扫码添加客服微信</b>，并发送您的<b>下单链接 / 账号</b>与<b>支付截图</b>，以便客服核销、跟进交付进度。</p>
+        <ul class="modal-list">
+          <li>大额充值（&gt; ¥2,000）与首次测试（&lt; ¥100）请直接联系客服处理。</li>
+          <li>如遇掉粉、掉播放等售后问题，请凭下单链接与支付截图联系客服。</li>
+          <li>服务时间：每日 8:00 - 24:00，非服务时段留言将在次日处理。</li>
+          <li>请勿重复下单同类服务，一单一结，避免售后无法判定。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+   * 可配置项：填入真实收款码图片路径（相对路径或 dataURL）即可生效
+   * ============================================================ */
+  var CONFIG = {
+    alipayQr: '',
+    wechatQr: '',
+    payMin: 100,
+    payMax: 2000
+  };
+
+  /* ============================================================
+   * 价目数据（源自 投流价格.xlsx）
+   * base = 基础数量，price = 该基础数量对应的单价
+   * ============================================================ */
+  var CATALOG = [
+    {
+      id: 'ads', idx: '01', short: 'ADS 官投', name: 'ADS 官投专区',
+      desc: '涨粉 · 播放 · 阶梯计价', tag: 'TRAFFIC',
+      linkLabel: 'TikTok 账号 / 视频链接',
+      linkPlaceholder: '输入 TikTok 账号 ID 或视频链接',
+      items: [
+        {
+          id: 'ads-fans', name: '涨粉丝', unit: '粉',
+          desc: '官方投流涨粉，含约 5% 赠送',
+          specs: [
+            { id: 'fans-1k', label: '1,000 粉', base: 1000, price: 55, step: 1000, min: 1000, delivery: '1-2 天', warranty: '3 天', deliver: '约 1,050', note: '1000 起下' },
+            { id: 'fans-10k-a', label: '10,000 粉', base: 10000, price: 419, step: 10000, min: 10000, delivery: '2-3 天', warranty: '3 天', deliver: '约 10,500', note: '阶梯价' },
+            { id: 'fans-10k-b', label: '10,000 粉', base: 10000, price: 399, step: 10000, min: 10000, delivery: '4-5 天', warranty: '3 天', deliver: '约 10,500', note: '慢交付' },
+            { id: 'fans-10k-c', label: '10,000 粉', base: 10000, price: 379, step: 10000, min: 10000, delivery: '5-6 天', warranty: '3 天', deliver: '约 10,500', note: '最低单价' }
+          ]
+        },
+        {
+          id: 'ads-views', name: '播放', unit: '播放',
+          desc: '视频播放量投放',
+          specs: [
+            { id: 'views-100k', label: '100,000 播放', base: 100000, price: 50, step: 100000, min: 100000, delivery: '2-3 天', warranty: '不补', deliver: '', note: '我方素材' },
+            { id: 'views-1k', label: '1,000 播放', base: 1000, price: 0.68, step: 1000, min: 1000, delivery: '1-2 天', warranty: '不补', deliver: '', note: '自己素材 6.8/万' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'account', idx: '02', short: '满月白号', name: 'TikTok 账号专区',
+      desc: '满月白 · 谷歌 / OutLook', tag: 'ACCOUNT',
+      linkLabel: '接收账号的邮箱',
+      linkPlaceholder: '输入接收账号的邮箱地址',
+      items: [
+        {
+          id: 'acct-white', name: '满月白', unit: '个',
+          desc: '手动发货，下单后客服发送账号信息',
+          specs: [
+            { id: 'white-us', label: '美国 · 谷歌邮箱', base: 1, price: 35, step: 1, min: 1, delivery: '手动发货', warranty: '—', deliver: '', note: '手动发货' },
+            { id: 'white-uk', label: '英国 · 谷歌邮箱', base: 1, price: 29, step: 1, min: 1, delivery: '手动发货', warranty: '—', deliver: '', note: '手动发货' },
+            { id: 'white-de', label: '德国 · OutLook', base: 1, price: 3, step: 1, min: 1, delivery: '手动发货', warranty: '—', deliver: '', note: '手动发货' },
+            { id: 'white-other', label: '其他国家 · OutLook', base: 1, price: 3, step: 1, min: 1, delivery: '手动发货', warranty: '—', deliver: '', note: '手动发货' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'adspay', idx: '03', short: '广告户', name: 'TikTok 广告户专区',
+      desc: '自动付款 · 按 SUD 计价', tag: 'AD ACCOUNT',
+      linkLabel: '广告账户 / BM ID',
+      linkPlaceholder: '输入需要绑定的广告户 ID 或 BM ID',
+      items: [
+        {
+          id: 'adpay-auto', name: '自动付款广告户', unit: 'SUD',
+          desc: '自动付款，起售 10 SUD',
+          specs: [
+            { id: 'adpay-46152', label: '可用券 46152 USD', base: 1, price: 2.5, step: 10, min: 10, delivery: '人工开通', warranty: '—', deliver: '', note: '自动付款 · 2.5/SUD' },
+            { id: 'adpay-200', label: '可用券 200 USD', base: 1, price: 45, step: 10, min: 10, delivery: '人工开通', warranty: '—', deliver: '', note: '自动付款 · 45/SUD' }
+          ]
+        }
+      ]
+    }
+  ];
+
+  /* ============================ utils ============================ */
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var fmt = function (n) { return Number(n).toLocaleString('en-US'); };
+  var round2 = function (n) { return Math.round(n * 100) / 100; };
+  var money = function (n) {
+    n = round2(n);
+    var dec = (n * 100) % 100 === 0 ? 0 : 2;
+    return '¥' + n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: 2 });
+  };
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* 占位二维码（非可扫描，仅示意） */
+  function qrMarkup(seed) {
+    var N = 29, S = 8, rnd = mulberry32(seed), rects = '';
+    var finder = function (x, y) {
+      return (x < 8 && y < 8) || (x >= N - 8 && y < 8) || (x < 8 && y >= N - 8);
+    };
+    for (var y = 0; y < N; y++) {
+      for (var x = 0; x < N; x++) {
+        if (finder(x, y)) continue;
+        if (rnd() > 0.54) {
+          rects += '<rect x="' + (x * S) + '" y="' + (y * S) + '" width="' + S + '" height="' + S + '"/>';
+        }
+      }
+    }
+    var fp = function (x, y) {
+      return '<path transform="translate(' + (x * S) + ',' + (y * S) + ')" fill-rule="evenodd" ' +
+        'd="M0 0h56v56H0Z M8 8v40h40V8Z"/><rect x="' + (x * S + 16) + '" y="' + (y * S + 16) + '" width="24" height="24"/>';
+    };
+    return '<svg viewBox="0 0 232 232" fill="currentColor" aria-hidden="true">' +
+      rects + fp(0, 0) + fp(N - 7, 0) + fp(0, N - 7) + '</svg>';
+  }
+
+  function fillQr(el, src, seed) {
+    if (!el) return;
+    if (src) {
+      el.innerHTML = '<img src="' + src + '" alt="收款二维码">';
+      return;
+    }
+    el.innerHTML = qrMarkup(seed) + '<span class="qr-flag">待替换</span>';
+  }
+
+  /* ============================ state ============================ */
+  var state = { cat: null, item: null, spec: null, order: null };
+
+  function cat() { return CATALOG.filter(function (c) { return c.id === state.cat; })[0] || null; }
+  function item() {
+    var c = cat(); if (!c) return null;
+    return c.items.filter(function (i) { return i.id === state.item; })[0] || null;
+  }
+  function spec() {
+    var it = item(); if (!it) return null;
+    return it.specs.filter(function (s) { return s.id === state.spec; })[0] || null;
+  }
+  function qtyValue() {
+    var v = parseInt($('#qtyInput').value, 10);
+    return isNaN(v) ? 0 : v;
+  }
+  function perText() {
+    var it = item(), s = spec();
+    if (!it || !s) return '';
+    return s.base === 1 ? ('/ ' + it.unit) : ('/ ' + fmt(s.base) + ' ' + it.unit);
+  }
+  function totalValue() {
+    var s = spec();
+    if (!s) return 0;
+    return round2(qtyValue() / s.base * s.price);
+  }
+
+  /* ============================ render ============================ */
+  function renderCats() {
+    $('#catGrid').innerHTML = CATALOG.map(function (c) {
+      var skus = c.items.reduce(function (n, i) { return n + i.specs.length; }, 0);
+      return '<button type="button" class="cat' + (state.cat === c.id ? ' is-active' : '') + '" data-cat="' + c.id + '" aria-pressed="' + (state.cat === c.id) + '">' +
+        '<span class="cat-top"><span class="cat-idx">' + c.idx + ' / ' + c.tag + '</span><span class="cat-arrow">↗</span></span>' +
+        '<span class="cat-name">' + c.name + '</span>' +
+        '<span class="cat-desc">' + c.desc + '</span>' +
+        '<span class="cat-foot"><span class="tag-mini">' + skus + ' SKU</span><span>SELECT →</span></span>' +
+        '</button>';
+    }).join('');
+  }
+
+  function renderItems() {
+    var c = cat();
+    $('#itemRow').innerHTML = c.items.map(function (i) {
+      return '<button type="button" class="chip' + (state.item === i.id ? ' is-active' : '') + '" data-item="' + i.id + '" aria-pressed="' + (state.item === i.id) + '">' +
+        i.name + '<span class="c-sub">' + i.specs.length + '</span></button>';
+    }).join('');
+  }
+
+  function renderSpecs() {
+    var it = item();
+    if (!it) { $('#specList').innerHTML = ''; return; }
+    $('#specList').innerHTML = it.specs.map(function (s) {
+      var tags = '<span class="tag tag-teal">交付 ' + s.delivery + '</span>';
+      if (s.warranty === '不补') tags += '<span class="tag tag-warn">不补</span>';
+      if (s.deliver) tags += '<span class="tag">' + s.deliver + '</span>';
+      if (s.note) tags += '<span class="tag">' + s.note + '</span>';
+      return '<button type="button" class="spec' + (state.spec === s.id ? ' is-active' : '') + '" data-spec="' + s.id + '" aria-pressed="' + (state.spec === s.id) + '">' +
+        '<span class="radio"></span>' +
+        '<span class="spec-main">' +
+          '<span class="spec-name">' + s.label + '</span>' +
+          '<span class="spec-meta">' + tags + '</span>' +
+        '</span>' +
+        '<span class="spec-price"><b>' + money(s.price) + '</b><i>' + perTextFor(s) + '</i></span>' +
+        '</button>';
+    }).join('');
+  }
+
+  function perTextFor(s) {
+    var it = item();
+    if (!it) return '';
+    return s.base === 1 ? ('/ ' + it.unit) : ('/ ' + fmt(s.base) + ' ' + it.unit);
+  }
+
+  function syncFields() {
+    var c = cat(), it = item(), s = spec();
+    if (!c || !it || !s) return;
+    $('#linkLabel').innerHTML = c.linkLabel + '<span class="req">*</span>';
+    $('#linkInput').placeholder = c.linkPlaceholder;
+    $('#qtyUnit').textContent = it.unit;
+    $('#qtyInput').step = String(s.step);
+    $('#qtyInput').min = String(s.min);
+    $('#qtyHint').textContent = '最小起订 ' + fmt(s.min) + (s.step > 1 ? ' · 按 ' + fmt(s.step) + ' 递增' : '');
+    renderPresets();
+  }
+
+  function renderPresets() {
+    var s = spec();
+    if (!s) { $('#qtyPresets').innerHTML = ''; return; }
+    var mults = s.step >= 10000 ? [1, 2, 5] : (s.step >= 1000 ? [1, 2, 5, 10] : [1, 5, 10]);
+    var q = qtyValue();
+    $('#qtyPresets').innerHTML = mults.map(function (m) {
+      var v = s.min * m;
+      return '<button type="button" class="preset' + (q === v ? ' is-active' : '') + '" data-qty="' + v + '">×' + m + '</button>';
+    }).join('');
+  }
+
+  function renderSummary() {
+    var c = cat(), it = item(), s = spec();
+    var has = !!(c && it && s);
+    $('#sumState').textContent = has ? 'READY' : '未选择';
+    $('#sumState').className = 'sum-state' + (has ? ' on' : '');
+    if (!has) return;
+
+    $('#sumCat').textContent = c.name;
+    $('#sumItem').textContent = it.name;
+    $('#sumSpec').textContent = s.label;
+    $('#sumPrice').textContent = money(s.price) + ' ' + perText();
+    $('#sumQty').textContent = qtyValue() > 0 ? fmt(qtyValue()) + ' ' + it.unit : '—';
+    $('#sumDelivery').textContent = s.delivery;
+    $('#sumWarranty').textContent = s.warranty;
+    $('#sumNote').textContent = s.note || '—';
+
+    var total = totalValue();
+    var el = $('#sumTotal');
+    el.textContent = money(total);
+    var w = total > 0 && (total < CONFIG.payMin || total > CONFIG.payMax);
+    el.classList.toggle('is-warn', !!w);
+
+    if (qtyValue() > 0) {
+      $('#sumFormula').textContent = s.base === 1
+        ? fmt(qtyValue()) + ' × ' + money(s.price) + ' = ' + money(total)
+        : fmt(qtyValue()) + ' ÷ ' + fmt(s.base) + ' × ' + money(s.price) + ' = ' + money(total);
+    } else {
+      $('#sumFormula').textContent = '数量 ÷ 基础数量 × 单价';
+    }
+
+    var warn = $('#sumWarn');
+    if (w && total < CONFIG.payMin) {
+      warn.className = 'sum-warn show';
+      warn.textContent = '当前金额低于扫码直付下限 ' + money(CONFIG.payMin) + '，提交后需通过客服微信线下处理。';
+    } else if (w && total > CONFIG.payMax) {
+      warn.className = 'sum-warn show';
+      warn.textContent = '当前金额高于扫码直付上限 ' + money(CONFIG.payMax) + '，提交后需通过客服微信线下处理。';
+    } else {
+      warn.className = 'sum-warn';
+      warn.textContent = '';
+    }
+  }
+
+  function renderAll() {
+    renderCats();
+    renderItems();
+    renderSpecs();
+    syncFields();
+    renderSummary();
+  }
+
+  /* ============================ pay ============================ */
+  function renderPay() {
+    var banner = $('#payBanner');
+    var aCard = $('#alipayCard'), wCard = $('#wechatCard');
+    var aBadge = $('#alipayBadge'), wBadge = $('#wechatBadge');
+    var o = state.order;
+
+    aCard.classList.remove('is-idle', 'is-blocked', 'is-rec');
+    wCard.classList.remove('is-idle', 'is-blocked', 'is-rec');
+
+    if (!o) {
+      aCard.classList.add('is-idle');
+      wCard.classList.add('is-idle');
+      aBadge.className = 'badge'; aBadge.textContent = '待生成';
+      wBadge.className = 'badge'; wBadge.textContent = '待生成';
+      $('#alipayAmount').textContent = '—';
+      $('#alipayTarget').textContent = '生成订单后显示';
+      $('#wechatScene').textContent = '大额 / 小额 / 异常';
+      banner.className = 'pay-banner';
+      $('#payBannerIcon').textContent = 'i';
+      $('#payBannerText').innerHTML = '完成左侧配置并生成支付信息后，此处显示应付金额与收款码。';
+      return;
+    }
+
+    $('#alipayTarget').textContent = o.target;
+    $('#alipayAmount').textContent = money(o.total);
+
+    if (o.out) {
+      aCard.classList.add('is-blocked');
+      wCard.classList.add('is-rec');
+      aBadge.className = 'badge no';
+      aBadge.textContent = '不可用';
+      wBadge.className = 'badge rec';
+      wBadge.textContent = '请走客服';
+      $('#wechatScene').textContent = o.total > CONFIG.payMax ? '大额人工处理' : '小额人工处理';
+      banner.className = 'pay-banner warn show';
+      $('#payBannerIcon').textContent = '!';
+      $('#payBannerText').innerHTML = '本单金额 <b>' + money(o.total) + '</b> ' + o.reason +
+        '，不支持扫码直付。请<b>扫码添加客服微信</b>线下处理，服务时间 8:00 - 24:00。';
+    } else {
+      aCard.classList.add('is-rec');
+      aBadge.className = 'badge ok';
+      aBadge.textContent = '待支付';
+      wBadge.className = 'badge';
+      wBadge.textContent = '备用';
+      $('#wechatScene').textContent = '备用通道';
+      banner.className = 'pay-banner info show';
+      $('#payBannerIcon').textContent = 'OK';
+      $('#payBannerText').innerHTML = '订单已生成：<b>' + o.item + ' · ' + o.spec + ' × ' + fmt(o.qty) + ' ' + o.unit +
+        '</b>，应付 <b>' + money(o.total) + '</b>。请扫码支付并在备注填写下单链接 / 账号，支付后添加客服核销。';
+    }
+  }
+
+  /* ============================ table ============================ */
+  var FILTER = 'all';
+
+  function renderTable() {
+    var rows = [];
+    CATALOG.forEach(function (c) {
+      c.items.forEach(function (i) {
+        i.specs.forEach(function (s) {
+          rows.push({ cat: c, item: i, spec: s });
+        });
+      });
+    });
+    var shown = rows.filter(function (r) {
+      return FILTER === 'all' || r.cat.id === FILTER;
+    });
+
+    $('#tblBody').innerHTML = shown.map(function (r) {
+      var per = r.spec.base === 1 ? ('/ ' + r.item.unit) : ('/' + fmt(r.spec.base) + ' ' + r.item.unit);
+      var name = r.item.name;
+      var sub = r.spec.label;
+      if (r.spec.deliver) sub += ' · 交付 ' + r.spec.deliver;
+      return '<tr>' +
+        '<td class="cat-cell"><span class="t-cat">' + r.cat.short + '</span></td>' +
+        '<td class="name-cell"><span class="t-name">' + name + '</span><span class="t-sub">' + sub + '</span></td>' +
+        '<td class="num" data-label="交货时长">' + r.spec.delivery + '</td>' +
+        '<td class="num" data-label="单价"><b>' + money(r.spec.price) + '</b><i>' + per + '</i></td>' +
+        '<td class="num" data-label="售后">' + r.spec.warranty + '</td>' +
+        '<td class="num" data-label="最小起订">' + fmt(r.spec.min) + ' ' + r.item.unit + '</td>' +
+        '<td data-label="备注"><span class="t-note">' + (r.spec.note || '—') + '</span></td>' +
+        '<td class="pick-cell"><button type="button" class="t-pick" data-pick="' + r.cat.id + '|' + r.item.id + '|' + r.spec.id + '">选用</button></td>' +
+        '</tr>';
+    }).join('');
+
+    $('#tblMeta').textContent = 'SHOWING ' + shown.length + ' / ' + rows.length;
+  }
+
+  /* ============================ actions ============================ */
+  function selectCat(id) {
+    var c = CATALOG.filter(function (x) { return x.id === id; })[0];
+    if (!c) return;
+    state.cat = c.id;
+    state.item = c.items[0].id;
+    state.spec = c.items[0].specs[0].id;
+    $('#qtyInput').value = c.items[0].specs[0].min;
+    clearErrors();
+    resetOrder();
+    renderAll();
+  }
+
+  function selectItem(id) {
+    var it = cat().items.filter(function (x) { return x.id === id; })[0];
+    if (!it) return;
+    state.item = it.id;
+    state.spec = it.specs[0].id;
+    $('#qtyInput').value = it.specs[0].min;
+    clearErrors();
+    resetOrder();
+    renderItems(); renderSpecs(); syncFields(); renderSummary();
+  }
+
+  function selectSpec(id) {
+    var s = item().specs.filter(function (x) { return x.id === id; })[0];
+    if (!s) return;
+    state.spec = s.id;
+    var q = qtyValue();
+    if (!q || q < s.min) $('#qtyInput').value = s.min;
+    clearErrors();
+    resetOrder();
+    renderSpecs(); syncFields(); renderSummary();
+  }
+
+  function resetOrder() {
+    if (state.order) {
+      state.order = null;
+      renderPay();
+    }
+  }
+
+  function clearErrors() {
+    $('#linkField').classList.remove('has-err');
+    $('#qtyField').classList.remove('has-err');
+  }
+
+  function showToast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+
+  function validate() {
+    var s = spec(), q = qtyValue(), link = $('#linkInput').value.trim();
+    var ok = true, first = null;
+    clearErrors();
+
+    if (link.length < 3) {
+      $('#linkField').classList.add('has-err');
+      $('#linkErr').textContent = '请填写' + cat().linkLabel.replace('*', '') + '（至少 3 个字符）';
+      ok = false; first = first || $('#linkInput');
+    }
+    if (!s) { ok = false; }
+
+    var qMsg = '';
+    if (!q || q <= 0) qMsg = '请输入下单数量';
+    else if (q < s.min) qMsg = '低于最小起订量 ' + fmt(s.min) + ' ' + item().unit;
+    else if (s.step > 1 && q % s.step !== 0) qMsg = '数量需为 ' + fmt(s.step) + ' 的整数倍';
+
+    if (qMsg) {
+      $('#qtyField').classList.add('has-err');
+      $('#qtyErr').textContent = qMsg;
+      ok = false; first = first || $('#qtyInput');
+    }
+
+    if (!ok) {
+      if (first) { first.focus(); }
+      var card = $('#summaryCard');
+      card.classList.remove('shake');
+      void card.offsetWidth;
+      card.classList.add('shake');
+    }
+    return ok;
+  }
+
+  function submitOrder(e) {
+    if (e) e.preventDefault();
+    if (!validate()) { showToast('请检查表单：链接与数量不符合下单规则'); return; }
+
+    var c = cat(), it = item(), s = spec();
+    var total = totalValue();
+    var out = total < CONFIG.payMin || total > CONFIG.payMax;
+
+    state.order = {
+      cat: c.name, item: it.name, spec: s.label,
+      qty: qtyValue(), unit: it.unit, total: total,
+      target: $('#linkInput').value.trim(),
+      out: out,
+      reason: total < CONFIG.payMin ? ('低于扫码直付下限 ' + money(CONFIG.payMin))
+        : (total > CONFIG.payMax ? ('高于扫码直付上限 ' + money(CONFIG.payMax)) : '')
+    };
+
+    renderPay();
+    var pay = document.getElementById('pay');
+    pay.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    showToast(out ? '金额超出扫码直付区间，请扫码添加客服处理' : '支付信息已生成，请扫码支付并备注下单链接');
+  }
+
+  /* ============================ bind ============================ */
+  function bind() {
+    $('#catGrid').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cat]');
+      if (b) selectCat(b.dataset.cat);
+    });
+    $('#itemRow').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-item]');
+      if (b) selectItem(b.dataset.item);
+    });
+    $('#specList').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-spec]');
+      if (b) selectSpec(b.dataset.spec);
+    });
+    $('#qtyPresets').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-qty]');
+      if (!b) return;
+      $('#qtyInput').value = b.dataset.qty;
+      clearErrors(); resetOrder();
+      renderPresets(); renderSummary();
+    });
+    $$('.qty-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var s = spec(); if (!s) return;
+        var dir = parseInt(btn.dataset.step, 10);
+        var v = qtyValue() || s.min;
+        v = Math.max(s.min, v + dir * s.step);
+        $('#qtyInput').value = v;
+        clearErrors(); resetOrder();
+        renderPresets(); renderSummary();
+      });
+    });
+    $('#qtyInput').addEventListener('input', function () {
+      clearErrors(); resetOrder();
+      renderPresets(); renderSummary();
+    });
+    $('#linkInput').addEventListener('input', function () {
+      $('#linkField').classList.remove('has-err');
+      resetOrder();
+    });
+    $('#orderForm').addEventListener('submit', submitOrder);
+
+    document.addEventListener('click', function (e) {
+      var pick = e.target.closest('[data-pick]');
+      if (pick) {
+        var p = pick.dataset.pick.split('|');
+        state.cat = p[0]; state.item = p[1]; state.spec = p[2];
+        var s = spec();
+        $('#qtyInput').value = s.min;
+        clearErrors(); resetOrder(); renderAll();
+        document.getElementById('order').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showToast('已带入：' + cat().name + ' · ' + item().name + ' · ' + s.label);
+        return;
+      }
+      var f = e.target.closest('[data-filter]');
+      if (f) {
+        FILTER = f.dataset.filter;
+        $$('.filter').forEach(function (b) { b.classList.toggle('is-active', b === f); });
+        renderTable();
+        return;
+      }
+      var copy = e.target.closest('[data-copy]');
+      if (copy) {
+        var txt = $(copy.dataset.copy).textContent.trim();
+        if (!txt || txt === '生成订单后显示' || txt === '—') { showToast('请先生成订单'); return; }
+        copyText(txt);
+        return;
+      }
+      if (e.target.closest('[data-open-cs]')) { openModal(); return; }
+      if (e.target.closest('[data-close-cs]')) { closeModal(); return; }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    $$('.faq-q').forEach(function (q) {
+      q.addEventListener('click', function () {
+        var itemEl = q.parentElement;
+        var panel = itemEl.querySelector('.faq-a');
+        var isOpen = itemEl.classList.contains('open');
+        $$('.faq-item').forEach(function (it) {
+          it.classList.remove('open');
+          it.querySelector('.faq-a').style.maxHeight = '';
+          it.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
+        });
+        if (!isOpen) {
+          itemEl.classList.add('open');
+          panel.style.maxHeight = panel.scrollHeight + 'px';
+          q.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+  }
+
+  function copyText(txt) {
+    var done = function () { showToast('已复制：' + txt.slice(0, 42) + (txt.length > 42 ? '…' : '')); };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(txt).then(done, function () { showToast('复制失败，请手动选中复制'); });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (err) { showToast('复制失败，请手动选中复制'); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  function openModal() {
+    var m = $('#csModal');
+    m.classList.add('open');
+    m.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    var m = $('#csModal');
+    m.classList.remove('open');
+    m.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  /* 滚动进入动画 + 导航高亮 */
+  function observers() {
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+      $$('.reveal').forEach(function (el) { io.observe(el); });
+
+      var secs = ['order', 'pay', 'notice', 'pricing'].map(function (id) { return document.getElementById(id); });
+      var navIo = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          var id = en.target.id;
+          $$('[data-nav]').forEach(function (a) {
+            a.classList.toggle('active', a.dataset.nav === id);
+          });
+        });
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      secs.forEach(function (s) { if (s) navIo.observe(s); });
+    } else {
+      $$('.reveal').forEach(function (el) { el.classList.add('in'); });
+    }
+  }
+
+  /* ============================ init ============================ */
+  function init() {
+    fillQr($('#alipayQr'), CONFIG.alipayQr, 20261127);
+    fillQr($('#wechatQr'), CONFIG.wechatQr, 77889911);
+    fillQr($('#modalQr'), CONFIG.wechatQr, 77889911);
+
+    var first = CATALOG[0];
+    state.cat = first.id;
+    state.item = first.items[0].id;
+    state.spec = first.items[0].specs[0].id;
+    $('#qtyInput').value = first.items[0].specs[0].min;
+
+    bind();
+    renderAll();
+    renderTable();
+    renderPay();
+    observers();
+
+    $$('.faq-item').forEach(function (it) {
+      var q = it.querySelector('.faq-q');
+      q.setAttribute('aria-expanded', it.classList.contains('open') ? 'true' : 'false');
+      if (it.classList.contains('open')) {
+        var panel = it.querySelector('.faq-a');
+        panel.style.maxHeight = panel.scrollHeight + 'px';
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
